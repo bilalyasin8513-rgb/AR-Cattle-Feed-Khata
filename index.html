@@ -1,0 +1,322 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AR Cattle Feeds — Business Khata & Stock</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              red: '#b91c1c',
+              redDark: '#991b1b',
+              navy: '#1e293b',
+              navyLight: '#334155',
+              bg: '#f4f6f8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: #f4f6f8; color: #1e293b; }
+    /* Smooth custom scrollbar for ledger table */
+    ::-webkit-scrollbar { height: 6px; width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: 1; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f4f6f8] text-slate-800 pb-12">
+
+  <!-- Toast Notification Banner (Non-blocking alternative to alert) -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] sm:max-w-md px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white transition-all duration-300 flex items-center gap-2">
+    <span id="toastText"></span>
+  </div>
+
+  <!-- Custom Confirmation Modal (Replaces alert/confirm/prompt) -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
+        <div id="modalIconWrap" class="w-10 h-10 rounded-full bg-red-100 text-red-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+          </svg>
+        </div>
+        <div>
+          <h3 id="modalTitle" class="font-bold text-slate-900 text-base">Confirm Action</h3>
+          <p id="modalMessage" class="text-xs text-slate-600 mt-0.5 leading-relaxed"></p>
+        </div>
+      </div>
+      <div id="modalInputWrap" class="px-5 pt-3 pb-1 hidden">
+        <label for="modalInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Type <span class="text-red-700 font-bold">RESET</span> to confirm:</label>
+        <input id="modalInput" type="text" placeholder="RESET" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600 uppercase" autocomplete="off" />
+      </div>
+      <div class="px-5 py-4 bg-slate-50 flex items-center justify-end gap-2">
+        <button id="modalCancelBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 active:scale-[0.98] transition">Cancel</button>
+        <button id="modalConfirmBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-700 hover:bg-red-800 active:scale-[0.98] transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Branded Header -->
+  <header class="bg-slate-900 text-white shadow-md border-b-4 border-[#b91c1c]">
+    <div class="max-w-4xl mx-auto px-4 py-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <!-- Custom Red Cow & Wheat Emblem SVG -->
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white p-1.5 shadow-inner shrink-0 flex items-center justify-center border-2 border-[#b91c1c]">
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="AR Cattle Feeds Emblem">
+            <!-- Outer Wheat / Crest Arc -->
+            <circle cx="50" cy="50" r="46" fill="none" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <path d="M18 60 C12 42, 16 24, 30 14" fill="none" stroke="#b91c1c" stroke-width="3" stroke-linecap="round"/>
+            <path d="M82 60 C88 42, 84 24, 70 14" fill="none" stroke="#b91c1c" stroke-width="3" stroke-linecap="round"/>
+            <!-- Minimalist Wheat Leaves -->
+            <ellipse cx="16" cy="36" rx="4" ry="2" transform="rotate(-30 16 36)" fill="#b91c1c"/>
+            <ellipse cx="20" cy="25" rx="4" ry="2" transform="rotate(-45 20 25)" fill="#b91c1c"/>
+            <ellipse cx="84" cy="36" rx="4" ry="2" transform="rotate(30 84 36)" fill="#b91c1c"/>
+            <ellipse cx="80" cy="25" rx="4" ry="2" transform="rotate(45 80 25)" fill="#b91c1c"/>
+            <!-- Stylized Cow Head Silhouette -->
+            <path d="M32 30 C28 24, 29 19, 34 22 C37 24, 38 28, 39 30" fill="none" stroke="#b91c1c" stroke-width="3" stroke-linecap="round"/>
+            <path d="M68 30 C72 24, 71 19, 66 22 C63 24, 62 28, 61 30" fill="none" stroke="#b91c1c" stroke-width="3" stroke-linecap="round"/>
+            <!-- Ears -->
+            <path d="M33 36 L22 39 L30 46 Z" fill="#b91c1c"/>
+            <path d="M67 36 L78 39 L70 46 Z" fill="#b91c1c"/>
+            <!-- Face Shape -->
+            <path d="M36 33 Q50 28 64 33 L62 56 Q50 67 38 56 Z" fill="#b91c1c"/>
+            <!-- White Blaze / Muzzle Details -->
+            <path d="M44 37 L50 51 L56 37 Z" fill="#ffffff" opacity="0.9"/>
+            <ellipse cx="50" cy="59" rx="11" ry="7.5" fill="#ffffff"/>
+            <circle cx="45.5" cy="58.5" r="1.8" fill="#b91c1c"/>
+            <circle cx="54.5" cy="58.5" r="1.8" fill="#b91c1c"/>
+            <!-- Banner Ribbon -->
+            <path d="M16 74 Q50 84 84 74 L80 86 Q50 94 20 86 Z" fill="#b91c1c"/>
+            <text x="50" y="84" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800" font-family="Inter, sans-serif">AR FEEDS</text>
+          </svg>
+        </div>
+
+        <!-- Company Name & Subtle Contact Info -->
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">AR Cattle Feeds</h1>
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#b91c1c] text-white">40 kg Bag</span>
+          </div>
+          <p class="text-xs sm:text-sm italic font-medium text-red-300 mt-0.5">"The Name Of Trust"</p>
+          <div class="mt-1.5 text-[11px] sm:text-xs text-slate-300 space-y-0.5 leading-snug">
+            <p class="truncate">📍 35 Km, Multan Road, Kabirwala</p>
+            <p class="flex flex-wrap gap-x-3 gap-y-0.5">
+              <span>📞 <a href="tel:03047728513" class="hover:text-white underline decoration-slate-500">0304-7728513</a>, <a href="tel:03364363934" class="hover:text-white underline decoration-slate-500">0336-4363934</a></span>
+              <span class="truncate">✉️ arfeedmill@gmail.com</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-3.5 sm:px-4 mt-4 space-y-4">
+
+    <!-- Dashboard Summary Cards -->
+    <section aria-label="Dashboard Summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <!-- Total Sale -->
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500">Total Sale</span>
+          <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-bold">Rs</span>
+        </div>
+        <div id="mSale" class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1.5">Rs. 0</div>
+        <div id="mSaleSub" class="text-[11px] text-slate-500 mt-0.5">0 entries</div>
+      </div>
+
+      <!-- Payment Received -->
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500">Received</span>
+          <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </span>
+        </div>
+        <div id="mPaid" class="text-lg sm:text-2xl font-extrabold text-emerald-700 mt-1.5">Rs. 0</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Cash / Bank</div>
+      </div>
+
+      <!-- Pending Payment / Udhaar -->
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-red-200">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-red-700">Pending (Udhaar)</span>
+          <span class="w-7 h-7 rounded-lg bg-red-100 text-red-700 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+        </div>
+        <div id="mDue" class="text-lg sm:text-2xl font-extrabold text-[#b91c1c] mt-1.5">Rs. 0</div>
+        <div id="mDueCount" class="text-[11px] text-red-600/80 mt-0.5">0 pending bills</div>
+      </div>
+
+      <!-- Remaining Stock -->
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500">Remaining Stock</span>
+          <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          </span>
+        </div>
+        <div id="mStockBags" class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1.5">0 Bags</div>
+        <div id="mStockKg" class="text-[11px] font-medium text-slate-500 mt-0.5">0 kg total</div>
+      </div>
+    </section>
+
+    <!-- New Sale Entry Card -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-3.5">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-6 rounded-full bg-[#b91c1c] inline-block"></span>
+          New Sale Entry
+        </h2>
+        <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">1 Bag = 40 kg</span>
+      </div>
+
+      <form id="saleForm" onsubmit="handleSaleSubmit(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cName" class="block text-xs font-semibold text-slate-700 mb-1">Customer Name</label>
+            <input id="cName" type="text" placeholder="Walk-in" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#b91c1c] focus:border-[#b91c1c]" />
+          </div>
+          <div>
+            <label for="saleItem" class="block text-xs font-semibold text-slate-700 mb-1">Select Variety</label>
+            <select id="saleItem" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#b91c1c] focus:border-[#b91c1c]" onchange="updateSalePreview()"></select>
+          </div>
+        </div>
+
+        <!-- Sale Mode Toggle: Bags vs Loose Kg -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Sale Mode</label>
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+            <button type="button" id="modeBagBtn" onclick="setSaleMode('bag')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition shadow-sm bg-slate-900 text-white">
+              40 kg Bag (Rs. 4,000)
+            </button>
+            <button type="button" id="modeKgBtn" onclick="setSaleMode('kg')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+              Loose Kg (Rs. 100/kg)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div>
+            <label id="qtyLabel" for="saleQty" class="block text-xs font-semibold text-slate-700 mb-1">Quantity (Bags)</label>
+            <input id="saleQty" type="number" step="0.5" min="0.1" value="1" required oninput="updateSalePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#b91c1c]" />
+          </div>
+          <div>
+            <label id="rateLabel" for="saleRate" class="block text-xs font-semibold text-slate-700 mb-1">Rate / Bag (Rs.)</label>
+            <input id="saleRate" type="number" min="0" value="4000" required oninput="updateSalePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#b91c1c]" />
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label for="salePaid" class="block text-xs font-semibold text-slate-700 mb-1">Payment Received (Rs.)</label>
+            <input id="salePaid" type="number" min="0" placeholder="0" oninput="updateSalePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+        </div>
+
+        <!-- Live Calculation Preview Box -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div>
+            <span class="text-slate-500">Total Bill:</span>
+            <strong id="previewTotal" class="text-slate-900 font-extrabold ml-1">Rs. 4,000</strong>
+            <span id="previewWeight" class="text-slate-500 ml-1">(40 kg)</span>
+          </div>
+          <div>
+            <span class="text-slate-500">Pending (Udhaar):</span>
+            <strong id="previewDue" class="text-[#b91c1c] font-extrabold ml-1">Rs. 4,000</strong>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#b91c1c] hover:bg-[#991b1b] active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-sm transition">
+          Save Sale Entry
+        </button>
+      </form>
+    </section>
+
+    <!-- Add Stock Section -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-3.5">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-6 rounded-full bg-slate-800 inline-block"></span>
+          Add & Manage Stock
+        </h2>
+      </div>
+
+      <form id="stockForm" onsubmit="handleAddStock(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
+        <div class="sm:col-span-5">
+          <label for="stockSelect" class="block text-xs font-semibold text-slate-700 mb-1">Variety</label>
+          <select id="stockSelect" onchange="toggleNewVarietyInput()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-800">
+            <option value="Milk Pro Max">Milk Pro Max</option>
+            <option value="Meat Grow Max">Meat Grow Max</option>
+            <option value="Calf Starter">Calf Starter</option>
+            <option value="__new__">+ Add New Variety...</option>
+          </select>
+        </div>
+
+        <div id="newVarietyWrap" class="sm:col-span-5 hidden">
+          <label for="newVarietyName" class="block text-xs font-semibold text-slate-700 mb-1">New Variety Name</label>
+          <input id="newVarietyName" type="text" placeholder="e.g. Dry Cow Special" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-800" />
+        </div>
+
+        <div class="sm:col-span-4">
+          <label for="stockAddBags" class="block text-xs font-semibold text-slate-700 mb-1">Add Quantity (Bags)</label>
+          <input id="stockAddBags" type="number" step="0.5" min="0.5" placeholder="e.g. 50" required oninput="updateStockKgHint()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-800" />
+          <p id="stockKgHint" class="text-[11px] text-slate-500 mt-1">Equivalent: 0 kg</p>
+        </div>
+
+        <div class="sm:col-span-3 flex items-start sm:items-end">
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm transition sm:mb-[22px]">
+            + Add Stock
+          </button>
+        </div>
+      </form>
+
+      <!-- Stock Summary Table -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 font-semibold border-b border-slate-200">
+              <th class="px-3.5 py-2.5">Variety</th>
+              <th class="px-3.5 py-2.5 text-right">Remaining Bags</th>
+              <th class="px-3.5 py-2.5 text-right">Remaining Kg</th>
+              <th class="px-3.5 py-2.5 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Sale & Udhaar Ledger -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-6 rounded-full bg-[#b91c1c] inline-block"></span>
+          Sale & Udhaar Ledger
+        </h2>
+
+        <!-- Filter Tabs -->
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+          <button type="button" onclick="setFilter('all')" id="tabAll" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">All</button>
+          <button type="button" onclick="setFilter('pending')" id="tabPending" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Pending Udhaar</button>
+          <button type="button" onclick="setFilter('paid')" id="tabPaid" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Paid</button>
+        </div>
+      </div>
+
+      <!-- Ledger Table -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[660px]">
+          <thead>
+            <tr class="bg-
